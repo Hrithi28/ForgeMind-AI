@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ForgeMind AI — Agent Orchestration Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">F</div>
+      <div class="brand-text">
+        <h1>ForgeMind</h1>
+        <span>AI Platform</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Core</div>
+      <div class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" data-page="agents">
+        <span class="nav-icon">🤖</span> Agent Hub
+      </div>
+      <div class="nav-item" data-page="workflows">
+        <span class="nav-icon">⚡</span> Workflows
+      </div>
+      <div class="nav-item" data-page="prompt-studio">
+        <span class="nav-icon">✏️</span> Prompt Studio
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-label">Infrastructure</div>
+      <div class="nav-item" data-page="models">
+        <span class="nav-icon">🧠</span> Model Registry
+      </div>
+      <div class="nav-item" data-page="analytics">
+        <span class="nav-icon">📈</span> Analytics
+      </div>
+      <div class="nav-item" data-page="logs">
+        <span class="nav-icon">📋</span> System Logs
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">AK</div>
+        <div class="user-info">
+          <div class="user-name">Alex Kumar</div>
+          <div class="user-role">Admin · Pro Plan</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ========== DASHBOARD PAGE ========== -->
+    <section class="page-section active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>Command Center</h2>
+          <p>Real-time overview of your AI infrastructure</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search agents, workflows...">
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Quick deploy initiated', 'success')">+ Deploy Agent</button>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card" style="--metric-color: #00d4ff">
+          <div class="metric-icon" style="background: rgba(0,212,255,0.1); color: #00d4ff">🤖</div>
+          <div class="metric-value" data-count="24">0</div>
+          <div class="metric-label">Active Agents</div>
+          <div class="metric-change positive">↑ 12% vs last week</div>
+        </div>
+        <div class="metric-card" style="--metric-color: #7c3aed">
+          <div class="metric-icon" style="background: rgba(124,58,237,0.1); color: #7c3aed">⚡</div>
+          <div class="metric-value" data-count="1847">0</div>
+          <div class="metric-label">Workflows Executed</div>
+          <div class="metric-change positive">↑ 23% vs last week</div>
+        </div>
+        <div class="metric-card" style="--metric-color: #10b981">
+          <div class="metric-icon" style="background: rgba(16,185,129,0.1); color: #10b981">📡</div>
+          <div class="metric-value" data-count="2400000">0</div>
+          <div class="metric-label">API Calls (24h)</div>
+          <div class="metric-change positive">↑ 8% vs yesterday</div>
+        </div>
+        <div class="metric-card" style="--metric-color: #f59e0b">
+          <div class="metric-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b">🪙</div>
+          <div class="metric-value" data-count="18700000">0</div>
+          <div class="metric-label">Tokens Consumed</div>
+          <div class="metric-change negative">↓ 3% efficiency drop</div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <!-- Agent Performance Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ Agent Performance</div>
+            <div class="tabs" style="margin-bottom: 0; border: none">
+              <div class="tab-item active" data-range="24h">24h</div>
+              <div class="tab-item" data-range="7d">7d</div>
+              <div class="tab-item" data-range="30d">30d</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔔 Recent Activity</div>
+            <button class="btn btn-ghost btn-sm">View All</button>
+          </div>
+          <div class="activity-list" id="activityList">
+            <!-- JS will populate -->
+          </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💚 System Health</div>
+            <span class="status-badge active">All Systems Operational</span>
+          </div>
+          <div id="systemHealth">
+            <!-- JS will populate -->
+          </div>
+        </div>
+
+        <!-- Token Usage Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🪙 Token Distribution</div>
+            <button class="btn btn-ghost btn-sm">Export</button>
+          </div>
+          <div class="chart-container">
+            <canvas id="tokenChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AGENTS PAGE ========== -->
+    <section class="page-section" id="page-agents">
+      <div class="page-header">
+        <div>
+          <h2>Agent Hub</h2>
+          <p>Manage and monitor your AI agents</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search agents..." id="agentSearch">
+          </div>
+          <button class="btn btn-primary" onclick="openModal('createAgentModal')">+ Create Agent</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab-item active">All Agents</div>
+        <div class="tab-item">Active <span class="status-badge running" style="margin-left:6px">8</span></div>
+        <div class="tab-item">Idle</div>
+        <div class="tab-item">Templates</div>
+      </div>
+      <div class="agents-grid" id="agentsGrid">
+        <!-- JS will populate agent cards -->
+      </div>
+    </section>
+
+    <!-- ========== WORKFLOWS PAGE ========== -->
+    <section class="page-section" id="page-workflows">
+      <div class="page-header">
+        <div>
+          <h2>Workflow Builder</h2>
+          <p>Design and orchestrate multi-agent pipelines</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="resetWorkflow()">↻ Reset</button>
+          <button class="btn btn-primary" onclick="showToast('Workflow saved successfully', 'success')">💾 Save Pipeline</button>
+        </div>
+      </div>
+      <div class="workflow-toolbar">
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('input')">📥 Input</button>
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('llm')">🧠 LLM Agent</button>
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('tool')">🔧 Tool</button>
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('condition')">🔀 Condition</button>
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('output')">📤 Output</button>
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('memory')">💾 Memory</button>
+        <button class="btn btn-sm btn-secondary" onclick="addWorkflowNode('api')">🌐 API Call</button>
+        <span style="flex:1"></span>
+        <button class="btn btn-sm btn-ghost">Zoom: 100%</button>
+      </div>
+      <div class="workflow-canvas" id="workflowCanvas">
+        <svg id="workflowSvg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></svg>
+        <!-- JS will populate workflow nodes -->
+      </div>
+    </section>
+
+    <!-- ========== PROMPT STUDIO PAGE ========== -->
+    <section class="page-section" id="page-prompt-studio">
+      <div class="page-header">
+        <div>
+          <h2>Prompt Studio</h2>
+          <p>Engineer, test, and version your prompts</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary">📂 Load Template</button>
+          <button class="btn btn-primary" id="runPromptBtn">▶ Run Prompt</button>
+        </div>
+      </div>
+      <div class="prompt-editor-container">
+        <div class="prompt-editor">
+          <div class="editor-toolbar">
+            <button class="btn btn-sm btn-ghost">System</button>
+            <button class="btn btn-sm btn-ghost" style="color:#00d4ff; font-weight:600">User</button>
+            <button class="btn btn-sm btn-ghost">Assistant</button>
+            <span style="flex:1"></span>
+            <button class="btn btn-sm btn-ghost">Format</button>
+            <button class="btn btn-sm btn-ghost">Clear</button>
+          </div>
+          <textarea class="editor-textarea" id="promptTextarea" placeholder="Write your prompt here...
+
+Use {{variable_name}} syntax for dynamic variables.
+
+Example:
+You are a {{role}} specialized in {{domain}}.
+Analyze the following {{input_type}} and provide:
+1. Key insights
+2. Actionable recommendations
+3. Risk assessment
+
+Input: {{user_input}}">You are a senior {{role}} with expertise in {{domain}}.
+
+Your task is to analyze the provided {{input_type}} and deliver:
+1. Executive summary (3-5 bullet points)
+2. Detailed analysis with supporting evidence
+3. Risk factors and mitigation strategies
+4. Actionable next steps with priority levels
+
+Constraints:
+- Maintain professional tone
+- Use data-driven reasoning
+- Flag assumptions explicitly
+- Response length: {{max_tokens}} tokens max
+
+Input Data:
+{{user_input}}</textarea>
+          <!-- Response area -->
+          <div style="border-top: 1px solid rgba(255,255,255,0.06); padding: 16px; background: rgba(0,0,0,0.2)">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+              <span style="font-size:12px; font-weight:600; color:#94a3b8">OUTPUT</span>
+              <span class="status-badge running" id="promptStatus" style="display:none">Generating...</span>
+            </div>
+            <div id="promptOutput" style="font-size:13px; color:#94a3b8; font-family: 'JetBrains Mono', monospace; line-height:1.7; min-height: 80px">
+              Click "Run Prompt" to execute and see the response here.
+            </div>
+          </div>
+        </div>
+        <div class="prompt-sidebar-panel">
+          <!-- Variables -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🏷️ Variables</div>
+              <button class="btn btn-ghost btn-sm">+ Add</button>
+            </div>
+            <div id="variablesList">
+              <div style="margin-bottom:12px">
+                <div class="form-label">role</div>
+                <input class="form-input" value="data analyst" data-var="role">
+              </div>
+              <div style="margin-bottom:12px">
+                <div class="form-label">domain</div>
+                <input class="form-input" value="financial markets" data-var="domain">
+              </div>
+              <div style="margin-bottom:12px">
+                <div class="form-label">input_type</div>
+                <input class="form-input" value="quarterly report" data-var="input_type">
+              </div>
+              <div style="margin-bottom:12px">
+                <div class="form-label">max_tokens</div>
+                <input class="form-input" value="2048" data-var="max_tokens">
+              </div>
+              <div style="margin-bottom:12px">
+                <div class="form-label">user_input</div>
+                <textarea class="form-input" data-var="user_input" style="min-height:60px">Q2 2025 revenue: $4.2M (+18% YoY), churn rate: 3.1%, CAC: $142</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Model Config -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙️ Model Config</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Model</div>
+              <select class="form-input form-select">
+                <option>gemini-2.5-pro</option>
+                <option>gpt-4-turbo</option>
+                <option>claude-3.5-sonnet</option>
+                <option>llama-3.1-70b</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Temperature</div>
+              <input class="form-input" type="range" min="0" max="2" step="0.1" value="0.7" id="tempSlider" oninput="document.getElementById('tempValue').textContent = this.value">
+              <span style="font-size:12px; color:#94a3b8" id="tempValue">0.7</span>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Max Tokens</div>
+              <input class="form-input" type="number" value="2048">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Top-P</div>
+              <input class="form-input" type="number" value="0.95" step="0.05" min="0" max="1">
+            </div>
+          </div>
+
+          <!-- Templates -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📑 Templates</div>
+            </div>
+            <div class="template-item" onclick="loadTemplate('cot')">
+              <div class="template-item-name">Chain of Thought</div>
+              <div class="template-item-desc">Step-by-step reasoning prompt</div>
+            </div>
+            <div class="template-item" onclick="loadTemplate('rag')" style="margin-top:8px">
+              <div class="template-item-name">RAG Context</div>
+              <div class="template-item-desc">Retrieval-augmented generation</div>
+            </div>
+            <div class="template-item" onclick="loadTemplate('react')" style="margin-top:8px">
+              <div class="template-item-name">ReAct Agent</div>
+              <div class="template-item-desc">Reasoning + Action loop</div>
+            </div>
+            <div class="template-item" onclick="loadTemplate('eval')" style="margin-top:8px">
+              <div class="template-item-name">Evaluation Rubric</div>
+              <div class="template-item-desc">LLM-as-Judge scoring</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== MODELS PAGE ========== -->
+    <section class="page-section" id="page-models">
+      <div class="page-header">
+        <div>
+          <h2>Model Registry</h2>
+          <p>Manage LLM deployments and configurations</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary">🔄 Sync Models</button>
+          <button class="btn btn-primary" onclick="openModal('addModelModal')">+ Register Model</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab-item active">All Models</div>
+        <div class="tab-item">Deployed</div>
+        <div class="tab-item">Fine-tuned</div>
+        <div class="tab-item">Benchmarks</div>
+      </div>
+      <div class="models-grid" id="modelsGrid">
+        <!-- JS will populate -->
+      </div>
+    </section>
+
+    <!-- ========== ANALYTICS PAGE ========== -->
+    <section class="page-section" id="page-analytics">
+      <div class="page-header">
+        <div>
+          <h2>Analytics</h2>
+          <p>Deep insights into your AI infrastructure performance</p>
+        </div>
+        <div class="header-actions">
+          <select class="form-input form-select" style="max-width:160px">
+            <option>Last 7 days</option>
+            <option>Last 30 days</option>
+            <option>Last 90 days</option>
+          </select>
+          <button class="btn btn-secondary">📊 Export Report</button>
+        </div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card" style="--metric-color: #00d4ff">
+          <div class="metric-icon" style="background: rgba(0,212,255,0.1); color: #00d4ff">💰</div>
+          <div class="metric-value" data-count="4280">0</div>
+          <div class="metric-label">Total Cost ($)</div>
+          <div class="metric-change negative">↑ 5% vs last period</div>
+        </div>
+        <div class="metric-card" style="--metric-color: #10b981">
+          <div class="metric-icon" style="background: rgba(16,185,129,0.1); color: #10b981">⏱️</div>
+          <div class="metric-value">1.2s</div>
+          <div class="metric-label">Avg Latency</div>
+          <div class="metric-change positive">↓ 15% improvement</div>
+        </div>
+        <div class="metric-card" style="--metric-color: #7c3aed">
+          <div class="metric-icon" style="background: rgba(124,58,237,0.1); color: #7c3aed">✅</div>
+          <div class="metric-value">99.7%</div>
+          <div class="metric-label">Success Rate</div>
+          <div class="metric-change positive">↑ 0.2% vs last period</div>
+        </div>
+        <div class="metric-card" style="--metric-color: #f59e0b">
+          <div class="metric-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b">👥</div>
+          <div class="metric-value" data-count="342">0</div>
+          <div class="metric-label">Unique Users</div>
+          <div class="metric-change positive">↑ 28% growth</div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Request Volume</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="requestVolumeChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💰 Cost Breakdown</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="costChart"></canvas>
+          </div>
+        </div>
+        <div class="card" style="grid-column: 1/-1">
+          <div class="card-header">
+            <div class="card-title">🏆 Top Performing Agents</div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Type</th>
+                <th>Executions</th>
+                <th>Avg Latency</th>
+                <th>Success Rate</th>
+                <th>Tokens Used</th>
+                <th>Cost</th>
+                <th>Trend</th>
+              </tr>
+            </thead>
+            <tbody id="topAgentsTable">
+              <!-- JS will populate -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== LOGS PAGE ========== -->
+    <section class="page-section" id="page-logs">
+      <div class="page-header">
+        <div>
+          <h2>System Logs</h2>
+          <p>Real-time system monitoring and debugging</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Filter logs...">
+          </div>
+          <button class="btn btn-secondary" id="toggleAutoScroll">Auto-scroll: ON</button>
+          <button class="btn btn-ghost" onclick="clearLogs()">Clear</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab-item active">All</div>
+        <div class="tab-item">Info</div>
+        <div class="tab-item">Warnings</div>
+        <div class="tab-item">Errors</div>
+      </div>
+      <div class="log-console" id="logConsole">
+        <!-- JS will populate with live logs -->
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ========== MODALS ========== -->
+<!-- Create Agent Modal -->
+<div class="modal-overlay" id="createAgentModal">
+  <div class="modal">
+    <div class="modal-title">Create New Agent</div>
+    <div class="modal-subtitle">Configure and deploy a new AI agent to your infrastructure</div>
+    <div class="form-group">
+      <div class="form-label">Agent Name</div>
+      <input class="form-input" placeholder="e.g., Research Analyst v2">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Agent Type</div>
+      <select class="form-input form-select">
+        <option>🔍 Researcher</option>
+        <option>💻 Coder</option>
+        <option>📊 Analyst</option>
+        <option>✍️ Writer</option>
+        <option>🛡️ Validator</option>
+        <option>🔄 Orchestrator</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Base Model</div>
+      <select class="form-input form-select">
+        <option>gemini-2.5-pro</option>
+        <option>gpt-4-turbo</option>
+        <option>claude-3.5-sonnet</option>
+        <option>llama-3.1-70b</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">System Prompt</div>
+      <textarea class="form-input form-textarea" placeholder="Define the agent's behavior and capabilities..."></textarea>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Tools &amp; Capabilities</div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px">
+        <span class="variable-tag">🌐 Web Search</span>
+        <span class="variable-tag">📁 File Access</span>
+        <span class="variable-tag">💻 Code Exec</span>
+        <span class="variable-tag">🗄️ Database</span>
+        <span class="variable-tag">📧 Email</span>
+        <span class="variable-tag">📊 Analytics</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px">
+      <button class="btn btn-secondary" onclick="closeModal('createAgentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createNewAgent()">Deploy Agent</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
